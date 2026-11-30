@@ -2,7 +2,7 @@
    The client's choices live only in this browser (and are sent when they
    press "Request"). The saved quote is never changed. */
 import { applyTheme } from '/team/theme.js';
-import { clientTotals, defaultSelection, toDisplay, formatMoney, clampQty, qtyOf, isOn, MAX_QTY, setHomeCurrency, homeCurrency, currencyLabel, timelinePlan } from '/price/engine.js';
+import { clientTotals, defaultSelection, toDisplay, formatMoney, clampQty, qtyOf, isOn, MAX_QTY, setHomeCurrency, homeCurrency, currencyLabel, timelinePlan, currentIntro } from '/price/engine.js';
 
 const $ = s => document.querySelector(s);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -111,7 +111,7 @@ function build() {
   $('#sValid').textContent = fmtDate(P.expiresAt);
   $('#topvalid').textContent = 'Valid until ' + fmtDate(P.expiresAt);
   $('#topchip').hidden = false;
-  $('#intro').textContent = P.intro;
+  $('#intro').textContent = currentIntro(P.intro);
   const defT = clientTotals(P, DEF);
   $('#hTotal').textContent = payable({ ...defT, usd: false });
   if (defT.vatOn) $('#hTotal').nextElementSibling.textContent = 'Proposed investment · incl. ' + defT.vatPct + '% VAT';

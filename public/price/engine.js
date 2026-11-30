@@ -67,6 +67,11 @@ export function slugify(s) {
 
 /* the home currency: set from Brand & region by the server and by each page */
 let HOME = 'ETB';
+/* the client-page introduction was reworded; quotes, published links and saved price lists that
+   still hold the old wording show the new one */
+const OLD_INTRO = 'We built this estimate around the scope we discussed. It is live: switch options on or off, choose a delivery pace, and the investment updates as you go. When it feels right, send it back to us and we will take it from there.';
+export const currentIntro = t => (String(t || '').trim() === OLD_INTRO ? OLD_INTRO.replace('We built this estimate around', 'This estimate was built around') : t);
+
 export function setHomeCurrency(code) { if (/^[A-Z]{3}$/.test(String(code || ''))) HOME = String(code); }
 export const homeCurrency = () => HOME;
 /* the label for a stored currency key: 'ETB' means the home currency */
