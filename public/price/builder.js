@@ -4,7 +4,7 @@
    kick-off; kick-off hands the project to the Team system (/team). */
 import { applyTheme } from '/team/theme.js';
 import { computeQuote, publishQuote, clientTotals, defaultSelection, formatMoney, slugify, isLocked, THEMES,
-         num, STATUSES, STATUS_LABELS, VAT_PCT, setHomeCurrency, homeCurrency, currencyLabel, nextPhaseStart, serviceDays } from '/price/engine.js';
+         num, STATUSES, STATUS_LABELS, VAT_PCT, setHomeCurrency, homeCurrency, currencyLabel, nextPhaseStart, serviceDays, currentIntro } from '/price/engine.js';
 import { basisOf, agreement, nextInvoice, paymentPlan, paidSoFar, termContext, fillTerms, dateLong, invoiceLineText, lineTotals, contractStart,
          CONTRACT_LABELS, INVOICE_LABELS, KIND_LABELS } from '/price/deal.js';
 
@@ -111,7 +111,7 @@ async function boot() {
 async function start() {
   $('#gate').classList.add('hide');
   $('#app').classList.remove('hide');
-  try { catalog = (await api('/api/quotes?catalog=1')).catalog; }
+  try { catalog = (await api('/api/quotes?catalog=1')).catalog; catalog.intro = currentIntro(catalog.intro); }
   catch (e) { return note(e.message, 'err'); }
   setHomeCurrency(catalog.homeCurrency);
   route();
@@ -212,6 +212,7 @@ function newQuote(typeId) {
 // quotes saved before a setting existed get its default
 const defaultVat = () => ({ on: catalog.vatOn !== false, pct: catalog.vatPct != null ? catalog.vatPct : VAT_PCT, clientCanChange: false });
 function upgrade(qq) {
+  if (qq.setup) qq.setup.intro = currentIntro(qq.setup.intro);
   if (!qq.vat) qq.vat = defaultVat();          // quotes made before VAT existed get it (on) when opened
   const f = qq.factors = qq.factors || {};
   if (!f.team) f.team = { options: clone(catalog.team || []), selected: ((catalog.team || [])[0] || {}).id, clientCanChange: false };

@@ -13,7 +13,7 @@
    requests and visits onto the quote it belongs to. */
 import { json, readBody, readJson, readJsonMeta, writeJson, isWriteConflict, list, del, isAuthed, requireAuth, LEADS_TOKEN, failure, ensureSecret } from './_lib.js';
 import { computeQuote, publishQuote, clientTotals, defaultSelection, slugify, formatMoney, clampQty,
-         RESERVED, STATUSES, setHomeCurrency } from '../public/price/engine.js';
+         RESERVED, STATUSES, setHomeCurrency, currentIntro } from '../public/price/engine.js';
 import { readBrand, brand, publicBrand, companyOf, saveBrand } from './_brand.js';
 import DEFAULT_CATALOG from './_price-catalog.js';
 import { basisOf, agreement, nextInvoice, invoiceLineText, cleanLines, lineTotals, CONTRACT_STATUSES, INVOICE_STATUSES, contractStart } from '../public/price/deal.js';
@@ -78,6 +78,7 @@ async function nextNumber(kind) {
    details always come from Brand & region */
 function withDefaults(saved) {
   const c = { ...DEFAULT_CATALOG, ...(saved || {}) };
+  c.intro = currentIntro(c.intro);
   c.company = companyOf(brand());
   c.homeCurrency = brand().currency;
   return c;
@@ -168,7 +169,7 @@ export default async function handler(req, res) {
               body: (q.setup.project || 'Their proposal') + ' was just opened.', href: '#/sales' }));
           }
         }
-        return json(res, 200, { proposal: rec.published });
+        return json(res, 200, { proposal: { ...rec.published, intro: currentIntro(rec.published.intro) } });
       }
 
       if (!requireAuth(req, res)) return;

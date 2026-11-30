@@ -18,7 +18,7 @@ export default {
   vatPct: 15,
   vatOn: true,          // new quotes start with VAT switched on
   validDays: 30,
-  intro: "We built this estimate around the scope we discussed. It is live: switch options on or off, choose a delivery pace, and the investment updates as you go. When it feels right, send it back to us and we will take it from there.",
+  intro: "This estimate was built around the scope we discussed. It is live: switch options on or off, choose a delivery pace, and the investment updates as you go. When it feels right, send it back to us and we will take it from there.",
   samplePrices: true,       // cleared the first time the price list is saved
   /* who contracts and invoices come from: the agency's Brand & region settings
      (Team → Settings), also editable from Price list → Contracts & invoices */

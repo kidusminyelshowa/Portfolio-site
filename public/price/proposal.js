@@ -2,7 +2,7 @@
    The client's choices live only in this browser (and are sent when they
    press "Request"). The saved quote is never changed. */
 import { applyTheme } from '/team/theme.js';
-import { clientTotals, defaultSelection, toDisplay, formatMoney, clampQty, qtyOf, isOn, MAX_QTY, setHomeCurrency, homeCurrency, currencyLabel, timelinePlan } from '/price/engine.js';
+import { clientTotals, defaultSelection, toDisplay, formatMoney, clampQty, qtyOf, isOn, MAX_QTY, setHomeCurrency, homeCurrency, currencyLabel, timelinePlan, currentIntro } from '/price/engine.js';
 
 const $ = s => document.querySelector(s);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,8 +75,8 @@ function applyBrand(b) {
   applyTheme(b.colors);
   setHomeCurrency(b.currency);
   document.querySelectorAll('[data-cur="ETB"]').forEach(x => { x.textContent = homeCurrency(); });
-  const mk = $('#brandMark'), nm = $('#brandName');
-  if (mk) { mk.textContent = ''; mk.appendChild(b.logo ? el('img', { src: b.logo, alt: '', width: 15, height: 19 }) : document.createTextNode(String(b.name || '').charAt(0).toUpperCase())); }
+  // the client page shows the studio's name only, no picture or mark
+  const nm = $('#brandName');
   if (nm) nm.textContent = String(b.name || '').toUpperCase();
   const where = [b.tagline, b.city].filter(Boolean).join(' · ');
   $('#footName').textContent = [b.name, where].filter(Boolean).join(' · ');
@@ -111,7 +111,7 @@ function build() {
   $('#sValid').textContent = fmtDate(P.expiresAt);
   $('#topvalid').textContent = 'Valid until ' + fmtDate(P.expiresAt);
   $('#topchip').hidden = false;
-  $('#intro').textContent = P.intro;
+  $('#intro').textContent = currentIntro(P.intro);
   const defT = clientTotals(P, DEF);
   $('#hTotal').textContent = payable({ ...defT, usd: false });
   if (defT.vatOn) $('#hTotal').nextElementSibling.textContent = 'Proposed investment · incl. ' + defT.vatPct + '% VAT';

@@ -10,7 +10,7 @@
    If the font files cannot be fetched, the built-in Helvetica is used and characters it
    cannot draw are swapped for close equivalents. */
 import { money, dateLong, termContext, fillTerms, paymentPlan, paidSoFar, invoiceLineText, KIND_LABELS } from '/price/deal.js';
-import { clientTotals, toDisplay, defaultSelection, homeCurrency, timelinePlan } from '/price/engine.js';
+import { clientTotals, toDisplay, defaultSelection, homeCurrency, timelinePlan, currentIntro } from '/price/engine.js';
 
 /* the portfolio's colours (src/styles/style.css and suite.css) */
 const C = {
@@ -520,7 +520,7 @@ export async function proposalPdf(p, company, link) {
   const doc = await sheet(company, 'Proposal');
   doc.header('Pricing proposal', p.company || p.client, p.project || p.projectType || 'Proposal',
     [p.projectType && p.project ? p.projectType : '', p.company && p.client ? 'For ' + p.client : '', 'Prepared ' + dateLong(p.preparedAt)].filter(Boolean).join(DOT()));
-  if (p.intro) doc.text(p.intro, { size: 10.5, color: C.ink2, gap: 5 });
+  if (p.intro) doc.text(currentIntro(p.intro), { size: 10.5, color: C.ink2, gap: 5 });
 
   const qtyText = it => it.qty > 1 ? ' × ' + it.qty + (it.unit ? ' ' + it.unit : '') : '';
   const extras = [], chips = [];
