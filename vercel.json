@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/team.js": { "includeFiles": "content/projects/**" }
+  },
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/price", "destination": "/price/index.html" },

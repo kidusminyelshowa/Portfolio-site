@@ -1,6 +1,6 @@
 /* Visual portfolio project manager for /admin (admin only).
    Stores projects in suite_files (portfolio/projects.json) and uploads media via /api/media. */
-import { el, card, field, input, empty, toast, modal, closeModal, api, isAdmin } from '/admin/ui.js';
+import { el, card, field, input, textarea, empty, toast, modal, closeModal, api, isAdmin } from '/admin/ui.js';
 import { icon } from '/admin/icons.js';
 
 const P = { loaded: false, loading: false, initialized: false, projects: [], seedCount: 0, error: '' };
@@ -66,10 +66,6 @@ function mediaPreview(src, cls) {
     return el('video', { class: cls || 'pf-thumb', src, muted: true, loop: true, autoplay: true, playsinline: true });
   }
   return el('img', { class: cls || 'pf-thumb', src, alt: '', loading: 'lazy' });
-}
-
-function textarea(val, attrs) {
-  return el('textarea', Object.assign({ rows: 3, value: val || '' }, attrs || {}));
 }
 
 export function portfolioModal(existing) {
@@ -344,7 +340,7 @@ export function portfolioModal(existing) {
     err,
   ]);
 
-  modal(isEdit ? `Edit project: ${existing.title}` : 'New portfolio project', body, [
+  modal(isEdit ? `Edit project: ${existing.title}` : 'New portfolio project', [body], [
     el('button', { type: 'button', class: 'ghost', text: 'Cancel', onclick: closeModal }),
     saveBtn,
   ]);
@@ -394,7 +390,7 @@ export function viewPortfolio() {
   if (!P.loaded && !P.loading) loadPortfolio(false);
 
   if (P.loading && !P.loaded) {
-    return card([el('p', { class: 'pf-muted', text: 'Loading portfolio projects…' })]);
+    return card(null, null, [el('p', { class: 'pf-muted', text: 'Loading portfolio projects…' })]);
   }
   if (P.error) {
     return empty('Could not load portfolio', P.error, el('button', { class: 'primary sm', text: 'Retry', onclick: () => loadPortfolio(true) }));
@@ -411,14 +407,16 @@ export function viewPortfolio() {
   if (!P.projects.length) {
     return el('div', { class: 'pf-wrap' }, [
       head,
-      card([
-        el('h3', { text: 'No projects in Supabase yet' }),
-        el('p', { class: 'pf-muted', text: 'Import your existing projects to edit them visually, or add a brand new project.' }),
-        el('div', { class: 'pf-toolbar-actions', style: 'margin-top:12px' }, [
-          P.seedCount > 0 ? el('button', { class: 'primary sm', text: `Import ${P.seedCount} existing projects`, onclick: importSeed }) : null,
-          el('button', { class: 'accent sm', text: '+ New project', onclick: () => portfolioModal(null) }),
-        ]),
-      ]),
+      card(
+        'No projects in Supabase yet',
+        'Import your existing projects to edit them visually, or add a brand new project.',
+        [
+          el('div', { class: 'pf-toolbar-actions', style: 'margin-top:4px' }, [
+            P.seedCount > 0 ? el('button', { class: 'primary sm', text: `Import ${P.seedCount} existing projects`, onclick: importSeed }) : null,
+            el('button', { class: 'accent sm', text: '+ New project', onclick: () => portfolioModal(null) }),
+          ]),
+        ]
+      ),
     ]);
   }
 
