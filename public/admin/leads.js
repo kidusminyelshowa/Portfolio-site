@@ -7,9 +7,9 @@
 import {
   el, frag, S, me, isAdmin, isManager, chip, card, empty, field, input, textarea, select, tile, modal, closeModal, toast, api,
   dateShort, today, daysBetween, avatar
-} from '/team/ui.js';
-import { brand, brandName } from '/team/ui.js';
-import { loadSales } from '/team/sales.js';
+} from '/admin/ui.js';
+import { brand, brandName } from '/admin/ui.js';
+import { loadSales } from '/admin/sales.js';
 
 const go = h => { location.hash = h; };
 export const LEAD_STAGES = [['new', 'New'], ['contacted', 'Contacted'], ['replied', 'Replied'], ['meeting', 'Meeting'], ['proposal', 'Proposal'], ['won', 'Won']];

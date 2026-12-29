@@ -30,14 +30,14 @@ export default async function handler(req, res) {
     // after the /media/… rewrite the path arrives in req.query; req.url can still be the original
     const p = String((req.query && req.query.path) || url.searchParams.get('path') ||
       (url.pathname.startsWith(LOCAL_MEDIA_PREFIX) ? decodeURIComponent(url.pathname.slice(LOCAL_MEDIA_PREFIX.length)) : ''));
-    if (!/^team\/(avatar|background|logo)\/[\w.-]+$/.test(p)) return json(res, 404, { error: 'Not found' });
+    if (!/^team\/(avatar|background|logo|portfolio)\/[\w.-]+$/.test(p)) return json(res, 404, { error: 'Not found' });
     let r;
     try { r = await get(p, { token: LEADS_TOKEN, access: 'private' }); }
     catch (e) { if (/not found|does not exist/i.test(String(e && e.message))) return json(res, 404, { error: 'Not found' }); throw e; }
     if (!r || !r.stream) return json(res, 404, { error: 'Not found' });
     const ext = p.split('.').pop();
     res.statusCode = 200;
-    res.setHeader('Content-Type', (r.blob && r.blob.contentType) || { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' }[ext] || 'application/octet-stream');
+    res.setHeader('Content-Type', (r.blob && r.blob.contentType) || { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', webm: 'video/webm', mp4: 'video/mp4' }[ext] || 'application/octet-stream');
     // each upload gets a new name, so a picture never changes
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');

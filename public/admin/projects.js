@@ -7,9 +7,9 @@ import {
   el, frag, S, me, employees, empById, canManage, isAdmin, isManager,
   chip, card, empty, field, input, textarea, select, tile, bar, avatar,
   dateShort, deptName, today, daysBetween, modal, closeModal, act, toast, PRIORITY_LABEL
-} from '/team/ui.js';
-import { brandName } from '/team/ui.js';
-import { taskRow, taskModal } from '/team/tasks.js';
+} from '/admin/ui.js';
+import { brandName } from '/admin/ui.js';
+import { taskRow, taskModal } from '/admin/tasks.js';
 
 const render = () => window.dispatchEvent(new Event('gz:render'));
 const go = h => { location.hash = h; };

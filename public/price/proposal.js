@@ -1,7 +1,7 @@
 /* Price Builder: the client proposal at /price/<slug>.
    The client's choices live only in this browser (and are sent when they
    press "Request"). The saved quote is never changed. */
-import { applyTheme } from '/team/theme.js';
+import { applyTheme } from '/admin/theme.js';
 import { clientTotals, defaultSelection, toDisplay, formatMoney, clampQty, qtyOf, isOn, MAX_QTY, setHomeCurrency, homeCurrency, currencyLabel, timelinePlan, currentIntro } from '/price/engine.js';
 
 const $ = s => document.querySelector(s);

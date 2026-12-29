@@ -1007,24 +1007,10 @@ button {
 
 .about-grid {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 64px;
     align-items: start;
-}
-
-.about-portrait {
-    border: var(--stroke) solid var(--ink);
-    border-radius: 28px;
-    overflow: hidden;
-    box-shadow: 10px 10px 0 var(--ink);
-    transform: rotate(-2deg);
-}
-
-.about-portrait img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
+    max-width: 72ch;
 }
 
 .about-text {
@@ -1296,14 +1282,6 @@ button {
         display: flex;
     }
 
-    .about-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .about-portrait {
-        max-width: 420px;
-    }
-
     .archive-row {
         grid-template-columns: 32px 80px minmax(0, 1fr) 44px;
     }
@@ -1464,11 +1442,6 @@ button {
 
     .about-grid {
         gap: 40px;
-    }
-
-    .about-portrait {
-        max-width: 280px;
-        box-shadow: 6px 6px 0 var(--ink);
     }
 
     .about-text {

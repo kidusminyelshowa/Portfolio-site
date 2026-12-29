@@ -25,6 +25,7 @@ import { readBrand, brand, publicBrand, saveBrand, PRESETS } from './_brand.js';
 import { HOLIDAY_PRESETS } from './_team-notify.js';
 import { readJson, writeJson, LEADS_TOKEN } from './_lib.js';
 import { MEDIA_TOKEN } from './_lib.js';
+import { readPortfolioDoc, mutatePortfolio, normalizeProject, readSeedProjects } from './_portfolio.js';
 
 const fail = (msg, status) => { const e = new Error(msg); e.status = status || 400; throw e; };
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || ''));
@@ -1049,13 +1050,18 @@ export default async function handler(req, res) {
 
         /* ----- profile, background, uploads ----- */
         case 'uploadUrl': {               // a short-lived link to put one file straight into storage
-          const LIMITS = { avatar: [2, /^image\/(jpeg|png|webp)$/], background: [6, /^image\/(jpeg|png|webp)$/], logo: [2, /^image\/(jpeg|png|webp|svg\+xml)$/] };
+          const LIMITS = {
+            avatar: [2, /^image\/(jpeg|png|webp)$/],
+            background: [6, /^image\/(jpeg|png|webp)$/],
+            logo: [2, /^image\/(jpeg|png|webp|svg\+xml)$/],
+            portfolio: [4, /^(image\/(jpeg|png|webp|gif)|video\/(webm|mp4))$/]
+          };
           const lim = LIMITS[body.kind] || fail('Unknown upload');
-          if (body.kind === 'logo' && !isAdmin(user)) fail('Only an admin can change the logo.', 403);
+          if ((body.kind === 'logo' || body.kind === 'portfolio') && !isAdmin(user)) fail('Only an admin can upload this file.', 403);
           const type = String(body.contentType || '').toLowerCase();
-          if (!lim[1].test(type)) fail('Choose a JPG, PNG or WebP image.');
+          if (!lim[1].test(type)) fail(body.kind === 'portfolio' ? 'Choose a JPG, PNG, WebP, GIF, WebM, or MP4 file.' : 'Choose a JPG, PNG or WebP image.');
           if (num(body.size) > lim[0] * 1024 * 1024) fail('That file is larger than ' + lim[0] + ' MB.');
-          const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[type] || 'bin';
+          const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'video/webm': 'webm', 'video/mp4': 'mp4' }[type] || 'bin';
           const pathname = 'team/' + body.kind + '/' + user.id + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + ext;
           if (MEDIA_PRIVATE) {
             // one-store setup: the picture goes through api/media.js into the private store
@@ -1351,6 +1357,71 @@ export default async function handler(req, res) {
           db.salesLeads = (db.salesLeads || []).filter(x => !ids.has(x.id));
           log(db, user.id, 'lead.delete', (before - db.salesLeads.length) + ' lead(s)');
           return { ok: true, ...leadsPayload(db, user) };
+        }
+        /* ----- portfolio projects (stored separately in suite_files) ----- */
+        case 'portfolioList': {
+          if (!isAdmin(user)) fail('Only an admin can manage portfolio projects.', 403);
+          const doc = await readPortfolioDoc();
+          const seed = doc.initialized ? [] : await readSeedProjects();
+          return { ok: true, initialized: doc.initialized, projects: doc.projects, updatedAt: doc.updatedAt, seedCount: seed.length };
+        }
+        case 'portfolioSave': {
+          if (!isAdmin(user)) fail('Only an admin can manage portfolio projects.', 403);
+          const prevSlug = body.previousSlug ? String(body.previousSlug).trim() : '';
+          const savedDoc = await mutatePortfolio((list) => {
+            const nextOrder = list.length ? Math.max(...list.map(p => Number(p.order) || 0)) + 1 : 1;
+            const proj = normalizeProject(body.project || {}, nextOrder);
+            const matchIdx = prevSlug
+              ? list.findIndex(p => p.slug === prevSlug)
+              : list.findIndex(p => p.slug === proj.slug);
+            if (prevSlug && prevSlug !== proj.slug && list.some(p => p.slug === proj.slug)) {
+              fail('Another project already uses the URL slug "' + proj.slug + '".');
+            }
+            if (matchIdx >= 0) list[matchIdx] = proj;
+            else list.push(proj);
+            return proj;
+          });
+          log(db, user.id, prevSlug ? 'portfolio.update' : 'portfolio.save', savedDoc.result.title);
+          return { ok: true, initialized: true, project: savedDoc.result, projects: savedDoc.projects, updatedAt: savedDoc.updatedAt };
+        }
+        case 'portfolioDelete': {
+          if (!isAdmin(user)) fail('Only an admin can manage portfolio projects.', 403);
+          const slug = String(body.slug || '').trim() || fail('Project slug is required.');
+          const savedDoc = await mutatePortfolio((list) => {
+            const idx = list.findIndex(p => p.slug === slug);
+            if (idx < 0) fail('Project not found.', 404);
+            return list.splice(idx, 1)[0];
+          });
+          log(db, user.id, 'portfolio.delete', savedDoc.result.title);
+          return { ok: true, initialized: true, projects: savedDoc.projects, updatedAt: savedDoc.updatedAt };
+        }
+        case 'portfolioReorder': {
+          if (!isAdmin(user)) fail('Only an admin can manage portfolio projects.', 403);
+          const order = Array.isArray(body.slugs) ? body.slugs.map(String) : [];
+          const savedDoc = await mutatePortfolio((list) => {
+            const rank = new Map(order.map((s, i) => [s, i + 1]));
+            let extra = order.length + 1;
+            for (const p of list) {
+              p.order = rank.has(p.slug) ? rank.get(p.slug) : extra++;
+            }
+          });
+          log(db, user.id, 'portfolio.reorder', order.length + ' project(s)');
+          return { ok: true, initialized: true, projects: savedDoc.projects, updatedAt: savedDoc.updatedAt };
+        }
+        case 'portfolioImportSeed': {
+          if (!isAdmin(user)) fail('Only an admin can manage portfolio projects.', 403);
+          const seed = await readSeedProjects();
+          if (!seed.length) fail('No existing project files found on the server to import.');
+          const savedDoc = await mutatePortfolio((list) => {
+            const existing = new Set(list.map(p => p.slug));
+            let added = 0;
+            for (const p of seed) {
+              if (!existing.has(p.slug)) { list.push(p); added++; }
+            }
+            return added;
+          });
+          log(db, user.id, 'portfolio.import', savedDoc.result + ' project(s)');
+          return { ok: true, initialized: true, imported: savedDoc.result, projects: savedDoc.projects, updatedAt: savedDoc.updatedAt };
         }
         default:
           fail('Unknown action');

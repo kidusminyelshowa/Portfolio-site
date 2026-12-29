@@ -2,12 +2,12 @@
    and what needs a follow-up. "Follow up" turns into a task (by default for the
    sales owner: the first manager unless you pick someone); when they log how it went, the proposal moves on.
    Data comes from /api/team?sales=1, which reads the Price Builder's storage. */
-import { viewLeads } from '/team/leads.js';
+import { viewLeads } from '/admin/leads.js';
 import {
   el, frag, S, me, isAdmin, chip, card, empty, field, textarea, select, tile, modal, closeModal, act, toast,
   dateShort, today, avatar, svgEl
-} from '/team/ui.js';
-import { cur } from '/team/ui.js';
+} from '/admin/ui.js';
+import { cur } from '/admin/ui.js';
 
 const go = h => { location.hash = h; };
 const STAGES = [['sent', 'Sent'], ['opened', 'Opened'], ['replied', 'Client replied'], ['contract', 'Contract'],

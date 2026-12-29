@@ -5,22 +5,23 @@ import {
   el, $, frag, S, me, settings, employees, empById, subject, isAdmin, isManager, isPartner, canManage,
   avatar, chip, card, field, input, empty, select, toast, modal, closeModal, api, loadState, act,
   initials, monthName, thisMonth, quarterLabel, appName, brandMark, applyBrand, isSolo, partnerEmp
-} from '/team/ui.js';
-import { icon } from '/team/icons.js';
-import { viewDashboard, viewGoals, viewMilestones, viewSkills, viewReviews, viewCareer, viewLeave } from '/team/me.js';
+} from '/admin/ui.js';
+import { icon } from '/admin/icons.js';
+import { viewDashboard, viewGoals, viewMilestones, viewSkills, viewReviews, viewCareer, viewLeave } from '/admin/me.js';
 import {
   viewOverview, viewPeople, viewPerson, viewReview, viewQuarterly, viewTeamReviews,
   viewTeamGoals, viewTeamLeave, viewReports, viewSettings, viewApprovals, personModal
-} from '/team/team.js';
-import { viewMyTasks, viewTeamTasks } from '/team/tasks.js';
-import { viewProjects, viewProject, projects } from '/team/projects.js';
-import { viewSales } from '/team/sales.js';
-import { leadModal } from '/team/leads.js';
-import { viewGantt } from '/team/gantt.js';
-import { viewInsights } from '/team/insights.js';
+} from '/admin/team.js';
+import { viewMyTasks, viewTeamTasks } from '/admin/tasks.js';
+import { viewProjects, viewProject, projects } from '/admin/projects.js';
+import { viewPortfolio, portfolioModal } from '/admin/portfolio.js';
+import { viewSales } from '/admin/sales.js';
+import { leadModal } from '/admin/leads.js';
+import { viewGantt } from '/admin/gantt.js';
+import { viewInsights } from '/admin/insights.js';
 import {
   viewMusic, drawPlayer, toggleBell, drawBell, closeBell, profileModal, applyBackground, registerSW, viewNotify
-} from '/team/social.js';
+} from '/admin/social.js';
 
 const markImg = () => brandMark();
 
@@ -64,7 +65,7 @@ function gate(mode) {
     ev.preventDefault();
     err.textContent = '';
     btn.disabled = true;
-    try { await api({ action: 'login', email: f.email.value, password: f.password.value }); history.replaceState(null, '', '/team#/'); await start(); }
+    try { await api({ action: 'login', email: f.email.value, password: f.password.value }); history.replaceState(null, '', '/admin#/'); await start(); }
     catch (e) { err.textContent = e.message; btn.disabled = false; }
   } }, [
     markImg(), el('h1', { text: appName() }),
@@ -89,7 +90,7 @@ const NAV_TEAM = [
 ];
 const NAV_PARTNER = [['#/', 'Home', 'home'], ['#/tasks', 'My tasks', 'tasks'], ['#/gantt', 'Timeline', 'gantt'], ['#/music', 'Music', 'music']];
 const PARTNER_PAGES = ['#/', '#/tasks', '#/gantt', '#/music'];
-const NAV_ADMIN = [['#/approvals', 'Approvals', 'approvals'], ['#/notify', 'Messages', 'send'], ['#/settings', 'Settings', 'settings']];
+const NAV_ADMIN = [['#/portfolio', 'Portfolio', 'image'], ['#/approvals', 'Approvals', 'approvals'], ['#/notify', 'Messages', 'send'], ['#/settings', 'Settings', 'settings']];
 
 const current = (hash, href) => hash === href || hash.startsWith(href + '/') || (href === '#/projects' && hash.startsWith('#/project/')) ||
   (href === '#/people' && hash.startsWith('#/people/'));
@@ -103,7 +104,7 @@ function countFor(href) {
 const hasPartners = () => (S.data.employees || []).some(e => e.status !== 'inactive' && partnerEmp(e));
 function soloSections() {
   return [
-    ['Work', [['#/', 'Dashboard', 'home'], ['#/tasks', 'My tasks', 'tasks'], ['#/projects', 'Projects', 'projects'], ['#/gantt', 'Timeline', 'gantt']]],
+    ['Work', [['#/', 'Dashboard', 'home'], ['#/tasks', 'My tasks', 'tasks'], ['#/projects', 'Projects', 'projects'], ['#/portfolio', 'Portfolio', 'image'], ['#/gantt', 'Timeline', 'gantt']]],
     ['Clients', [['#/sales', 'Sales pipeline', 'sales']]],
     ['Plan', [['#/goals', 'My goals', 'goals'], ['#/milestones', 'My milestones', 'milestones']]],
     ['Business', [['#/people', 'Partners', 'people']].concat(hasPartners() ? [['#/tasks-team', 'Partner tasks', 'tasks']] : [],
@@ -180,7 +181,7 @@ const TITLES = {
   '#/reviews': 'My reviews', '#/career': 'Career path', '#/leave': 'Leave', '#/team': 'Team overview',
   '#/people': 'People', '#/reviews-team': 'Reviews', '#/goals-team': 'Goals', '#/team-leave': 'Leave requests',
   '#/reports': 'Reports', '#/settings': 'Settings', '#/tasks': 'My tasks', '#/tasks-team': 'Team tasks', '#/approvals': 'Approvals',
-  '#/projects': 'Projects', '#/sales': 'Sales pipeline', '#/music': 'Music', '#/notify': 'Messages', '#/gantt': 'Timeline', '#/insights': 'Insights'
+  '#/projects': 'Projects', '#/portfolio': 'Portfolio', '#/sales': 'Sales pipeline', '#/music': 'Music', '#/notify': 'Messages', '#/gantt': 'Timeline', '#/insights': 'Insights'
 };
 
 /* ---------- router ---------- */
@@ -228,6 +229,7 @@ function route() {
         case '#/tasks': node = viewMyTasks(); break;
         case '#/tasks-team': node = viewTeamTasks(); break;
         case '#/projects': node = viewProjects(); crumb = 'Deals kicked off from the Price Builder'; break;
+        case '#/portfolio': node = viewPortfolio(); crumb = 'Add, edit, and reorder projects on your live site'; break;
         case '#/sales': node = viewSales(); crumb = 'Every price proposal, where it stands, and who to call'; break;
         case '#/approvals': node = viewApprovals(); crumb = 'Reviews wait here until you approve them. Only then does the employee see them.'; break;
         case '#/milestones': node = viewMilestones(); break;
@@ -258,6 +260,9 @@ function route() {
     topActions.appendChild(isSolo()
       ? el('button', { class: 'primary sm', text: 'Add partner', onclick: () => personModal({ status: 'active', startDate: new Date().toISOString().slice(0, 10), levelId: 'creative_partner' }) })
       : el('button', { class: 'primary sm', text: 'Add person', onclick: () => personModal(null) }));
+  }
+  if (hash === '#/portfolio' && isAdmin()) {
+    topActions.appendChild(el('button', { class: 'primary sm', text: '+ New project', onclick: () => portfolioModal(null) }));
   }
   if (hash === '#/' && isManager() && !isSolo()) {
     topActions.appendChild(el('button', { class: 'sm ghost', text: 'Team overview', onclick: () => { location.hash = '#/team'; } }));

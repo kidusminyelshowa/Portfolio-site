@@ -1,8 +1,8 @@
 /* Timeline (Gantt chart) of tasks: one bar per task from when it started (or was
    given) to its due date, grouped by person or by project. Everyone sees the
    tasks the server sends them: their own, or their whole team for managers. */
-import { el, frag, S, me, empById, isManager, chip, card, empty, select, dateShort, today, daysBetween, STATUS_LABEL } from '/team/ui.js';
-import { taskModal, taskKey, taskPerson, timeLabel } from '/team/tasks.js';
+import { el, frag, S, me, empById, isManager, chip, card, empty, select, dateShort, today, daysBetween, STATUS_LABEL } from '/admin/ui.js';
+import { taskModal, taskKey, taskPerson, timeLabel } from '/admin/tasks.js';
 
 const DAY = 86400000;
 const iso = t => new Date(t).toISOString().slice(0, 10);

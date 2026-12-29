@@ -2,15 +2,15 @@
    Managers give tasks to their people and mark them done with a 1–5 quality
    rating. The person moves their own task along (start, blocked, hand in).
    On time = handed in (the accepted hand-in) on or before the due date. */
-import { logFollowupModal, OUTCOME_LABEL } from '/team/sales.js';
-import { icon } from '/team/icons.js';
-import { viewGantt } from '/team/gantt.js';
+import { logFollowupModal, OUTCOME_LABEL } from '/admin/sales.js';
+import { icon } from '/admin/icons.js';
+import { viewGantt } from '/admin/gantt.js';
 import {
   el, frag, S, me, employees, empById, subject, canManage, isAdmin, isManager,
   tasksOf, goalsOf, milestonesOf, userName, chip, statusChip, avatar, tile, card, empty, field, input, textarea, select,
   lineChart, pct, score, dateShort, monthShort, today, daysBetween,
   modal, closeModal, noteModal, act, STATUS_LABEL, PRIORITY_LABEL
-} from '/team/ui.js';
+} from '/admin/ui.js';
 
 const render = () => window.dispatchEvent(new Event('gz:render'));
 const OPEN = ['todo', 'in_progress', 'blocked', 'submitted'];

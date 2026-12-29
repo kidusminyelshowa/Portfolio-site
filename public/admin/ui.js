@@ -1,4 +1,4 @@
-import { applyTheme } from '/team/theme.js';
+import { applyTheme } from '/admin/theme.js';
 
 /* Shared helpers: tiny DOM builder, formatting, chips/bars, modal, toast, API
    and the in-memory copy of everything this person is allowed to see. */

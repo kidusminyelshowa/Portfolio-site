@@ -6,14 +6,14 @@
 import {
   el, frag, S, me, employees, isAdmin, isSolo, brand, chip, card, empty, tile, avatar, bar, score, pct, dateShort, monthName,
   today, daysBetween, svgEl, quarterLabel, quarterRange, STATUS_LABEL, toast
-} from '/team/ui.js';
-import { cur } from '/team/ui.js';
-import { tip } from '/team/gantt.js';
-import { loadSales } from '/team/sales.js';
-import { leadsForDashboard, leadDue } from '/team/leads.js';
-import { collect, suggestions, exportForClaude } from '/team/insights.js';
-import { taskModal } from '/team/tasks.js';
-import { icon } from '/team/icons.js';
+} from '/admin/ui.js';
+import { cur } from '/admin/ui.js';
+import { tip } from '/admin/gantt.js';
+import { loadSales } from '/admin/sales.js';
+import { leadsForDashboard, leadDue } from '/admin/leads.js';
+import { collect, suggestions, exportForClaude } from '/admin/insights.js';
+import { taskModal } from '/admin/tasks.js';
+import { icon } from '/admin/icons.js';
 
 const go = h => { location.hash = h; };
 const first = n => String(n || '').split(' ')[0];

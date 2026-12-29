@@ -9,11 +9,11 @@ import {
   money, pct, score, dateShort, monthName, monthShort, today, thisMonth, sinceText,
   modal, closeModal, toast, act, api, getSummary, STATUS_LABEL,
   quarterLabel, quarterDates, quarterRange, nextQuarterOf, userName, skillScale
-} from '/team/ui.js';
-import { brand, applyBrand, loadState, pickFile, uploadFile, isSolo } from '/team/ui.js';
-import { goalModal, milestoneModal, reviewModal, skillGaps, skillsModal, leaveModal, workingDaysBetween, reviewStateChip, signoffBlock, signoffActions } from '/team/me.js';
-import { personTasks, deliveryTable, onTimeChart, teamDelivery, linkedTasks, linkedTo } from '/team/tasks.js';
-import { teamStrip, achievementsCard } from '/team/social.js';
+} from '/admin/ui.js';
+import { brand, applyBrand, loadState, pickFile, uploadFile, isSolo } from '/admin/ui.js';
+import { goalModal, milestoneModal, reviewModal, skillGaps, skillsModal, leaveModal, workingDaysBetween, reviewStateChip, signoffBlock, signoffActions } from '/admin/me.js';
+import { personTasks, deliveryTable, onTimeChart, teamDelivery, linkedTasks, linkedTo } from '/admin/tasks.js';
+import { teamStrip, achievementsCard } from '/admin/social.js';
 
 const go = h => { location.hash = h; };
 const render = () => window.dispatchEvent(new Event('gz:render'));
@@ -470,7 +470,7 @@ function personTab(e, tab, managing) {
   }
 }
 
-function ratePrompt(e) { import('/team/me.js').then(() => { go('#/people/' + e.id + '/skills'); }); }
+function ratePrompt(e) { import('/admin/me.js').then(() => { go('#/people/' + e.id + '/skills'); }); }
 
 function promotionModal(e, r) {
   const decision = select(r.decision || r.suggested, [

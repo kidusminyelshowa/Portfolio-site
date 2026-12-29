@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { formatIndex, getNeighbours, getProject, isVideo, projects, site } from '../content.js';
+import { formatIndex, getNeighbours, getProject, isVideo, site, useProjects } from '../content.js';
 
 const defaultTitle = document.title;
 
@@ -49,7 +49,8 @@ export default function ProjectModal() {
     const location = useLocation();
     const slug = matchPath('/work/:slug', location.pathname)?.params.slug;
     const navigate = useNavigate();
-    const routeProject = slug ? getProject(slug) : null;
+    const projects = useProjects();
+    const routeProject = slug ? getProject(slug, projects) : null;
     const isOpen = Boolean(routeProject);
 
     // Keep the last project rendered while the modal fades out
@@ -89,7 +90,7 @@ export default function ProjectModal() {
         }, 200);
     };
 
-    const neighbours = shown ? getNeighbours(shown.slug) : null;
+    const neighbours = shown ? getNeighbours(shown.slug, projects) : null;
 
     useEffect(() => {
         if (!isOpen) return undefined;

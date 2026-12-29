@@ -4,9 +4,9 @@
 import {
   el, frag, S, me, isAdmin, isManager, employees, empById, chip, card, empty, field, input, textarea, select, checkbox,
   modal, closeModal, act, toast, avatar, dateShort, today, resizeImage, uploadFile, pickFile, myEmp
-} from '/team/ui.js';
-import { brandName, isSolo } from '/team/ui.js';
-import { icon } from '/team/icons.js';
+} from '/admin/ui.js';
+import { brandName, isSolo } from '/admin/ui.js';
+import { icon } from '/admin/icons.js';
 
 const render = () => window.dispatchEvent(new Event('gz:render'));
 const go = h => { location.hash = h; };
@@ -50,7 +50,7 @@ export async function installApp() {
   if (installEvent) { installEvent.prompt(); const r = await installEvent.userChoice.catch(() => null); installEvent = null; if (r && r.outcome === 'accepted') toast('Installed. Open ' + brandName() + ' from your home screen.'); render(); return; }
   modal('Add ' + brandName() + ' to your home screen', [
     el('ol', { style: 'padding-left:20px;line-height:1.9' }, [
-      el('li', { text: 'Open ' + location.host + '/team in Safari.' }),
+      el('li', { text: 'Open ' + location.host + '/admin in Safari.' }),
       el('li', {}, ['Tap the Share button ', el('b', { text: '(the square with an arrow)' }), '.']),
       el('li', {}, ['Choose ', el('b', { text: 'Add to Home Screen' }), ', then Add.']),
       el('li', { text: 'Open ' + brandName() + ' from the new icon and sign in. Then turn on notifications in your profile.' })
@@ -60,7 +60,7 @@ export async function installApp() {
 let swReg = null;
 export async function registerSW() {
   if (!('serviceWorker' in navigator)) return null;
-  try { swReg = await navigator.serviceWorker.register('/team/sw.js', { scope: '/team' }); } catch (e) { swReg = null; }
+  try { swReg = await navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin' }); } catch (e) { swReg = null; }
   navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.go) location.href = ev.data.go; });
   return swReg;
 }

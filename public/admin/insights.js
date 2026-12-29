@@ -3,10 +3,10 @@
    person is active, how fast and how well they deliver each kind of work, and turn
    that into plain suggestions for who should get what, and when.
    Managers see their team; the founder sees everyone. Times are in the agency's time zone (Settings → Brand & region). */
-import { el, frag, S, me, employees, empById, isAdmin, partnerEmp, chip, card, empty, select, tile, score, pct, dateShort, today, daysBetween, goalsOf, reviewsOf, milestonesOf, quarterLabel, brand, brandName, brandZone, cur, settings } from '/team/ui.js';
-import { tip } from '/team/gantt.js';
-import { loadSales } from '/team/sales.js';
-import { loadLeads, stageOf, LEAD_STAGE_LABEL, LEAD_OUTCOME_LABEL } from '/team/leads.js';
+import { el, frag, S, me, employees, empById, isAdmin, partnerEmp, chip, card, empty, select, tile, score, pct, dateShort, today, daysBetween, goalsOf, reviewsOf, milestonesOf, quarterLabel, brand, brandName, brandZone, cur, settings } from '/admin/ui.js';
+import { tip } from '/admin/gantt.js';
+import { loadSales } from '/admin/sales.js';
+import { loadLeads, stageOf, LEAD_STAGE_LABEL, LEAD_OUTCOME_LABEL } from '/admin/leads.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 7);          // 07:00 – 22:00
