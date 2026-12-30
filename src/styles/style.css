@@ -786,16 +786,24 @@ button {
 .case-sections {
     display: flex;
     flex-direction: column;
-    margin-bottom: 72px;
-    border-top: 1px solid var(--line);
+    gap: 32px;
+    margin-bottom: 48px;
+}
+
+.case-sections.is-inline {
+    grid-column: 1 / -1;
+    margin: 28px 0;
+}
+
+.case-sections.is-trailing {
+    margin: 48px 0 0;
 }
 
 .case-section {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 16px 64px;
-    padding: 32px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 0;
 }
 
 .case-section-heading {
@@ -844,24 +852,20 @@ button {
     object-fit: cover;
 }
 
-.case-media:nth-child(5n + 2),
-.case-media:nth-child(5n + 5) {
+.case-media.is-full {
+    grid-column: span 12;
+    aspect-ratio: 16 / 9;
+}
+
+.case-media.is-7 {
     grid-column: span 7;
     aspect-ratio: 4 / 3;
 }
 
-.case-media:nth-child(5n + 3),
-.case-media:nth-child(5n + 4) {
+.case-media.is-5 {
     grid-column: span 5;
     aspect-ratio: auto;
     align-self: stretch;
-}
-
-/* An item left alone on its row takes the full width */
-.case-media:nth-child(5n + 2):last-child,
-.case-media:nth-child(5n + 4):last-child {
-    grid-column: span 12;
-    aspect-ratio: 16 / 9;
 }
 
 .case-nav {
@@ -1498,9 +1502,23 @@ button {
         margin: 0;
     }
 
+    .case-sections {
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .case-sections.is-inline {
+        margin: 18px 0;
+    }
+
+    .case-sections.is-trailing {
+        margin: 32px 0 0;
+    }
+
     .case-section {
         grid-template-columns: 1fr;
-        padding: 24px 0;
+        gap: 10px;
+        padding: 0;
     }
 
     .case-section-heading {
@@ -1560,7 +1578,9 @@ button {
     }
 
     .case-media,
-    .case-media:nth-child(n) {
+    .case-media.is-full,
+    .case-media.is-7,
+    .case-media.is-5 {
         aspect-ratio: auto;
     }
 

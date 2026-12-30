@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { formatIndex, getNeighbours, getProject, isVideo, site, useProjects } from '../content.js';
 
 const defaultTitle = document.title;
 
-function GalleryItem({ item }) {
+function GalleryItem({ item, spanClass }) {
     const [loaded, setLoaded] = useState(isVideo(item.src));
     const style = item.background ? { backgroundColor: item.background } : undefined;
 
     return (
-        <figure className={`case-media${loaded ? ' loaded' : ''}`} style={style}>
+        <figure className={`case-media${spanClass ? ` ${spanClass}` : ''}${loaded ? ' loaded' : ''}`} style={style}>
             {isVideo(item.src) ? (
                 <video src={item.src} autoPlay loop muted playsInline aria-label={item.alt || undefined} />
             ) : (
@@ -188,6 +188,22 @@ export default function ProjectModal() {
                                 const before = allSections.filter((s) => !s.after || s.after <= 0);
                                 const trailing = allSections.filter((s) => s.after > gallery.length);
 
+                                // Compute bento span classes (12, 7/5, 5/7 repeating) based on
+                                // image index so story sections between images never break the grid.
+                                const bentoClass = (index) => {
+                                    const pos = index % 5;
+                                    const hasBreakAfter = allSections.some((s) => s.after === index + 1);
+                                    const isLast = index === gallery.length - 1;
+                                    const prevBroken = index > 0 && allSections.some((s) => s.after === index);
+
+                                    // Lone item left on a row takes full width
+                                    if ((pos === 1 || pos === 3) && (isLast || hasBreakAfter)) return 'is-full';
+                                    if ((pos === 2 || pos === 4) && prevBroken) return 'is-full';
+                                    if (pos === 1 || pos === 4) return 'is-7';
+                                    if (pos === 2 || pos === 3) return 'is-5';
+                                    return 'is-full';
+                                };
+
                                 return (
                                     <>
                                         {before.length > 0 && (
@@ -200,20 +216,20 @@ export default function ProjectModal() {
                                             {gallery.map((item, i) => {
                                                 const afterHere = allSections.filter((s) => s.after === i + 1);
                                                 return (
-                                                    <div key={`${shown.slug}-${item.src}-${i}`} style={{ display: 'contents' }}>
-                                                        <GalleryItem item={item} />
+                                                    <Fragment key={`${shown.slug}-${item.src}-${i}`}>
+                                                        <GalleryItem item={item} spanClass={bentoClass(i)} />
                                                         {afterHere.length > 0 && (
-                                                            <div className="case-sections" style={{ gridColumn: '1 / -1' }}>
+                                                            <div className="case-sections is-inline">
                                                                 {afterHere.map(renderSection)}
                                                             </div>
                                                         )}
-                                                    </div>
+                                                    </Fragment>
                                                 );
                                             })}
                                         </div>
 
                                         {trailing.length > 0 && (
-                                            <div className="case-sections">
+                                            <div className="case-sections is-trailing">
                                                 {trailing.map(renderSection)}
                                             </div>
                                         )}
