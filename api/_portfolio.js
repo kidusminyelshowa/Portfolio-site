@@ -67,7 +67,13 @@ export function normalizeProject(input, fallbackOrder = 1) {
     .map((s) => {
       const heading = String(s?.heading || '').trim().slice(0, 120);
       const text = String(s?.text || '').trim().slice(0, 4000);
-      return heading || text ? { heading, text } : null;
+      if (!heading && !text) return null;
+      const out = { heading, text };
+      if (s?.after !== undefined && s?.after !== '' && s?.after !== null) {
+        const after = Math.max(0, Math.round(Number(s.after) || 0));
+        if (after > 0) out.after = after;
+      }
+      return out;
     })
     .filter(Boolean);
 

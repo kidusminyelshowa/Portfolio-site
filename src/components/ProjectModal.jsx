@@ -176,22 +176,50 @@ export default function ProjectModal() {
                                 </ul>
                             )}
 
-                            {shown.sections?.length > 0 && (
-                                <div className="case-sections">
-                                    {shown.sections.map((section) => (
-                                        <section key={section.heading} className="case-section">
-                                            <h3 className="case-section-heading">{section.heading}</h3>
-                                            <p>{section.text}</p>
-                                        </section>
-                                    ))}
-                                </div>
-                            )}
+                            {(() => {
+                                const allSections = shown.sections || [];
+                                const gallery = shown.gallery || [];
+                                const renderSection = (section, idx) => (
+                                    <section key={`${section.heading}-${idx}`} className="case-section">
+                                        <h3 className="case-section-heading">{section.heading}</h3>
+                                        <p>{section.text}</p>
+                                    </section>
+                                );
+                                const before = allSections.filter((s) => !s.after || s.after <= 0);
+                                const trailing = allSections.filter((s) => s.after > gallery.length);
 
-                            <div className="case-gallery">
-                                {shown.gallery.map((item) => (
-                                    <GalleryItem key={`${shown.slug}-${item.src}`} item={item} />
-                                ))}
-                            </div>
+                                return (
+                                    <>
+                                        {before.length > 0 && (
+                                            <div className="case-sections">
+                                                {before.map(renderSection)}
+                                            </div>
+                                        )}
+
+                                        <div className="case-gallery">
+                                            {gallery.map((item, i) => {
+                                                const afterHere = allSections.filter((s) => s.after === i + 1);
+                                                return (
+                                                    <div key={`${shown.slug}-${item.src}-${i}`} style={{ display: 'contents' }}>
+                                                        <GalleryItem item={item} />
+                                                        {afterHere.length > 0 && (
+                                                            <div className="case-sections" style={{ gridColumn: '1 / -1' }}>
+                                                                {afterHere.map(renderSection)}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                        {trailing.length > 0 && (
+                                            <div className="case-sections">
+                                                {trailing.map(renderSection)}
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
 
                             <nav className="case-nav" aria-label="More projects">
                                 <button className="case-nav-link prev" onClick={() => goTo(neighbours.prev)}>

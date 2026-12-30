@@ -103,6 +103,7 @@ export function portfolioModal(existing) {
   const sections = (existing?.sections || []).map((s) => ({
     heading: s.heading || '',
     text: s.text || '',
+    after: Number.isFinite(Number(s.after)) ? Math.max(0, Math.round(Number(s.after))) : 0,
   }));
 
   const f = {
@@ -168,6 +169,7 @@ export function portfolioModal(existing) {
   });
 
   // Gallery editor
+  let drawSections = () => {};
   const galleryWrap = el('div', { class: 'pf-gallery-list' });
   const drawGallery = () => {
     galleryWrap.textContent = '';
@@ -200,6 +202,7 @@ export function portfolioModal(existing) {
           el('button', { type: 'button', class: 'ghost sm', text: '×', onclick: () => {
             gallery.splice(idx, 1);
             drawGallery();
+            drawSections();
           } }),
         ]),
       ]));
@@ -223,6 +226,7 @@ export function portfolioModal(existing) {
           drawCover();
         }
         drawGallery();
+        drawSections();
       }
       const msg = `${files.length} file${files.length > 1 ? 's' : ''} uploaded.`;
       status.textContent = msg;
@@ -252,21 +256,34 @@ export function portfolioModal(existing) {
       }
       addUrlIn.value = '';
       drawGallery();
+      drawSections();
     },
   });
 
   // Story sections
   const sectionsWrap = el('div', { class: 'pf-sections-list' });
-  const drawSections = () => {
+  drawSections = () => {
     sectionsWrap.textContent = '';
     sections.forEach((sec, idx) => {
       const hIn = input(sec.heading, { placeholder: 'Section heading (e.g. The challenge)' });
       hIn.addEventListener('input', () => { sec.heading = hIn.value; });
       const tIn = textarea(sec.text, { placeholder: 'Section text', rows: 2 });
       tIn.addEventListener('input', () => { sec.text = tIn.value; });
+
+      const posSel = el('select', { title: 'Where to show this story section' });
+      posSel.style.maxWidth = '175px';
+      const maxPos = Math.max(gallery.length, sec.after || 0);
+      posSel.appendChild(el('option', { value: '0', text: 'Before gallery' }));
+      for (let i = 1; i <= maxPos; i++) {
+        posSel.appendChild(el('option', { value: String(i), text: `After image ${i}` }));
+      }
+      posSel.value = String(sec.after || 0);
+      posSel.addEventListener('change', () => { sec.after = Number(posSel.value) || 0; });
+
       sectionsWrap.appendChild(el('div', { class: 'pf-section-item' }, [
         el('div', { class: 'pf-section-head' }, [
           hIn,
+          posSel,
           el('button', { type: 'button', class: 'ghost sm', text: '×', onclick: () => { sections.splice(idx, 1); drawSections(); } }),
         ]),
         tIn,
@@ -299,7 +316,13 @@ export function portfolioModal(existing) {
           approach: f.approach.value.trim(),
           outcome: f.outcome.value.trim(),
           results: f.results.value.split('\n').map((s) => s.trim()).filter(Boolean),
-          sections: sections.filter((s) => s.heading.trim() || s.text.trim()),
+          sections: sections
+            .filter((s) => s.heading.trim() || s.text.trim())
+            .map((s) => {
+              const out = { heading: s.heading.trim(), text: s.text.trim() };
+              if (s.after > 0) out.after = s.after;
+              return out;
+            }),
           gallery: gallery.filter((g) => g.src.trim()),
         };
         const res = await api({
@@ -353,7 +376,7 @@ export function portfolioModal(existing) {
     el('div', { class: 'pf-block' }, [
       el('div', { class: 'pf-block-head' }, [
         el('label', { class: 'pf-label', text: 'Story sections' }),
-        el('button', { type: 'button', class: 'ghost sm', text: '+ Add section', onclick: () => { sections.push({ heading: '', text: '' }); drawSections(); } }),
+        el('button', { type: 'button', class: 'ghost sm', text: '+ Add section', onclick: () => { sections.push({ heading: '', text: '', after: 0 }); drawSections(); } }),
       ]),
       sectionsWrap,
     ]),
