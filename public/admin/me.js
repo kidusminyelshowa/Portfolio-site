@@ -8,13 +8,13 @@ import {
   lineChart, barRows, stacked,
   money, pct, score, dateShort, monthName, monthShort, today, thisMonth, sinceText, daysBetween,
   modal, closeModal, toast, act, STATUS_LABEL, quarterLabel, quarterDates, userName, noteModal, skillScale
-} from '/team/ui.js';
-import { brandName, brand, isSolo, teamSize } from '/team/ui.js';
-import { loadSales } from '/team/sales.js';
-import { icon } from '/team/icons.js';
-import { tasksCard, taskEvidenceCard, deliveryTiles, taskBoard, linkedTasks } from '/team/tasks.js';
-import { hello, promoCards, achievementsCard } from '/team/social.js';
-import { studioDashboard } from '/team/studio.js';
+} from '/admin/ui.js';
+import { brandName, brand, isSolo, teamSize } from '/admin/ui.js';
+import { loadSales } from '/admin/sales.js';
+import { icon } from '/admin/icons.js';
+import { tasksCard, taskEvidenceCard, deliveryTiles, taskBoard, linkedTasks } from '/admin/tasks.js';
+import { hello, promoCards, achievementsCard } from '/admin/social.js';
+import { studioDashboard } from '/admin/studio.js';
 
 const go = hash => { location.hash = hash; };
 

@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { about, formatIndex, projects, site } from '../content.js';
+import { about, formatIndex, site, useProjects } from '../content.js';
 import { ArrowIcon } from '../components/Icons.jsx';
 import ProjectLink from '../components/ProjectLink.jsx';
 
-const services = about.disciplines.filter((d) => projects.some((p) => p.services?.includes(d)));
-
 export default function Archive() {
+    const projects = useProjects();
+    const services = about.disciplines.filter((d) => projects.some((p) => p.services?.includes(d)));
     // The filter lives in the URL, so a service on the home page can link straight to it
     const [params, setParams] = useSearchParams();
     const service = params.get('service');

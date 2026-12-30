@@ -1,4 +1,4 @@
-import { applyTheme } from '/team/theme.js';
+import { applyTheme } from '/admin/theme.js';
 
 /* Shared helpers: tiny DOM builder, formatting, chips/bars, modal, toast, API
    and the in-memory copy of everything this person is allowed to see. */
@@ -290,6 +290,10 @@ export function checkbox(label, checked, onchange) {
 let toastTimer;
 export function toast(text, bad) {
   const t = $('#toast');
+  const dlg = $('#dlg');
+  // A modal <dialog> renders in the top layer above any z-index outside it.
+  const host = dlg && dlg.open ? dlg : document.body;
+  if (t.parentNode !== host) host.appendChild(t);
   t.textContent = text;
   t.className = 'toast on' + (bad ? ' bad' : '');
   clearTimeout(toastTimer);
@@ -305,7 +309,12 @@ export function modal(title, bodyKids, actions, opts) {
   if (!dlg.open) dlg.showModal();
   return dlg;
 }
-export const closeModal = () => $('#dlg').close();
+export const closeModal = () => {
+  const dlg = $('#dlg');
+  const t = $('#toast');
+  if (t && t.parentNode === dlg) document.body.appendChild(t);
+  dlg.close();
+};
 /* a small window asking for an optional (or required) note before an action */
 export function noteModal(title, sub, placeholder, okText, onOk, opts) {
   const o = opts || {};

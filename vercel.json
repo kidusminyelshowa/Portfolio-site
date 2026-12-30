@@ -1,24 +1,26 @@
 {
-  "redirects": [{ "source": "/admin", "destination": "/admin/", "permanent": false }],
+  "functions": {
+    "api/team.js": { "includeFiles": "content/projects/**" }
+  },
   "rewrites": [
-    { "source": "/team", "destination": "/team/index.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/price", "destination": "/price/index.html" },
     { "source": "/price/:slug", "destination": "/price/proposal.html" },
     { "source": "/media/(.*)", "destination": "/api/media?path=$1" },
-    { "source": "/((?!api/|admin/|team/|price/|media/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|admin/|price/|media/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/team/sw.js",
+      "source": "/admin/sw.js",
       "headers": [
-        { "key": "Service-Worker-Allowed", "value": "/team" },
+        { "key": "Service-Worker-Allowed", "value": "/admin" },
         { "key": "Cache-Control", "value": "no-cache" }
       ]
     },
-    { "source": "/team/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] },
-    { "source": "/team", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/admin/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] },
+    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
-      "source": "/team/(.*)",
+      "source": "/admin/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }

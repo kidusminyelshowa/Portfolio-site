@@ -1,8 +1,8 @@
 /* Price Builder: internal app at /price (team only, admin password).
    Views (by URL hash): #/ dashboard · #/new · #/edit/<id> · #/quote/<id> · #/contract/<id> · #/prices
    After the client says yes, the quote page walks through contract → invoice →
-   kick-off; kick-off hands the project to the Team system (/team). */
-import { applyTheme } from '/team/theme.js';
+   kick-off; kick-off hands the project to the Team system (/admin). */
+import { applyTheme } from '/admin/theme.js';
 import { computeQuote, publishQuote, clientTotals, defaultSelection, formatMoney, slugify, isLocked, THEMES,
          num, STATUSES, STATUS_LABELS, VAT_PCT, setHomeCurrency, homeCurrency, currencyLabel, nextPhaseStart, serviceDays, currentIntro } from '/price/engine.js';
 import { basisOf, agreement, nextInvoice, paymentPlan, paidSoFar, termContext, fillTerms, dateLong, invoiceLineText, lineTotals, contractStart,
@@ -104,7 +104,7 @@ async function boot() {
   let s;
   try { s = await (await fetch('/api/price-auth', { cache: 'no-store' })).json(); } catch (e) { s = {}; }
   loadBrand();
-  if (!s.configured) return showGate('No password is set yet. Set up the Team app at /team first (it sets this password too), then come back.');
+  if (!s.configured) return showGate('No password is set yet. Set up the Team app at /admin first (it sets this password too), then come back.');
   if (!s.authed) return showGate();
   start();
 }
@@ -294,7 +294,7 @@ async function renderDashboard() {
   v.appendChild(el('div', { class: 'head' }, [
     el('div', {}, [el('h1', { text: 'Price Builder' }), el('p', { text: 'Build a quote, then send the client a live proposal link. Prices and notes here are never shown to clients.' })]),
     el('div', { class: 'row wrap' }, [
-      el('a', { href: '/team#/sales', target: '_blank', rel: 'noopener' }, [el('button', { class: 'ghost', text: 'Sales pipeline ↗' })]),
+      el('a', { href: '/admin#/sales', target: '_blank', rel: 'noopener' }, [el('button', { class: 'ghost', text: 'Sales pipeline ↗' })]),
       el('button', { text: 'Price list', onclick: () => go('#/prices') }),
       el('button', { class: 'ghost', text: 'Sign out', onclick: async () => {
         await fetch('/api/price-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"logout"}' });
@@ -1134,7 +1134,7 @@ function dealPanel(project) {
 
   /* 3 · kick-off */
   let s3;
-  if (!live.length) s3 = flowStep(3, 'Kick-off', 'wait', [el('p', { text: 'After the invoice: the project goes to the team on ' + location.host + '/team, with each deliverable given to the least busy person who does that kind of work.' })]);
+  if (!live.length) s3 = flowStep(3, 'Kick-off', 'wait', [el('p', { text: 'After the invoice: the project goes to the team on ' + location.host + '/admin, with each deliverable given to the least busy person who does that kind of work.' })]);
   else if (!d.kickoff || (project && project.removed)) {      // never kicked off, or its project was deleted in Team
     const firstPaid = live.some(i => i.status === 'paid');
     s3 = flowStep(3, 'Kick-off', 'now', [
@@ -1144,7 +1144,7 @@ function dealPanel(project) {
     ]);
   } else {
     const pr = project;
-    const link = '/team#/project/' + d.kickoff.projectId;
+    const link = '/admin#/project/' + d.kickoff.projectId;
     const state = !pr ? 'Kicked off ' + when(d.kickoff.at) + '.'
       : pr.status === 'review' ? 'Waiting for ' + (pr.manager || 'the project manager') + ' to check the plan (' + pr.planned + ' tasks) and start it.'
       : pr.status === 'active' ? 'In progress with the team · ' + pr.progress.done + ' of ' + pr.progress.total + ' tasks done' + (pr.progress.overdue ? ' · ' + pr.progress.overdue + ' overdue' : '') + ' · due ' + dateLong(pr.dueDate)
@@ -1242,7 +1242,7 @@ async function kickoffModal() {
   try { team = await api('/api/quotes?team=1'); note(''); } catch (e) { return note(e.message, 'err'); }
   if (!team.configured || !team.managers.length) {
     return modal('Set up Team first', [el('p', { text: 'Kick-off sends the project to ' + location.host + '/team. Open it, create the founder account and add the team (or load the demo team), then come back.' })],
-      [el('a', { href: '/team', target: '_blank', rel: 'noopener' }, [el('button', { class: 'primary', text: 'Open Team ↗' })]), el('button', { class: 'ghost', text: 'Close', onclick: closeModal })]);
+      [el('a', { href: '/admin', target: '_blank', rel: 'noopener' }, [el('button', { class: 'primary', text: 'Open Team ↗' })]), el('button', { class: 'ghost', text: 'Close', onclick: closeModal })]);
   }
   const pm = el('select', {}, team.managers.map(x => el('option', { value: x.employeeId, text: x.name + (x.role === 'admin' ? ' (admin)' : '') })));
   // the contract's dates: its start date, or the first payment if that came later

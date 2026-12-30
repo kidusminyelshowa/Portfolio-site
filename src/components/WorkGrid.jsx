@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { featuredProjects, formatIndex, projects, site } from '../content.js';
+import { formatIndex, site, useProjects } from '../content.js';
 import { ArrowIcon } from './Icons.jsx';
 import ProjectLink from './ProjectLink.jsx';
 import SectionIntro from './SectionIntro.jsx';
 
 // Cards stick and stack; each one sinks back a little as the next slides over it
-function useStackDepth(listRef) {
+function useStackDepth(listRef, count) {
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        if (!listRef.current) return undefined;
         const cards = [...listRef.current.children];
         let frame = 0;
 
@@ -35,13 +36,15 @@ function useStackDepth(listRef) {
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);
         };
-    }, [listRef]);
+    }, [listRef, count]);
 }
 
 export default function WorkGrid() {
+    const projects = useProjects();
+    const featuredProjects = projects.filter((p) => p.featured !== false);
     const listRef = useRef(null);
     const hiddenCount = projects.length - featuredProjects.length;
-    useStackDepth(listRef);
+    useStackDepth(listRef, featuredProjects.length);
 
     return (
         <section id="work" className="section work">
