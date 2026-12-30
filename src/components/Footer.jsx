@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { about, site } from '../content.js';
+import { site } from '../content.js';
 
 export default function Footer() {
-    const { community } = about;
     const [notNow, setNotNow] = useState(false);
     // The inquiry page is already the contact form, so skip the prompt there
     const onContactPage = useLocation().pathname === '/contact';
@@ -43,19 +42,6 @@ export default function Footer() {
                     <p className="footer-note">
                         <span className="now-dot" aria-hidden="true"></span>
                         {site.availability}
-                    </p>
-                )}
-                {community && (
-                    <p className="footer-note">
-                        {community.role} of{' '}
-                        {community.url ? (
-                            <a href={community.url} target="_blank" rel="noopener noreferrer">
-                                {community.name}
-                            </a>
-                        ) : (
-                            community.name
-                        )}
-                        , {community.summary}
                     </p>
                 )}
                 <p className="footer-copyright">{site.footer}</p>
