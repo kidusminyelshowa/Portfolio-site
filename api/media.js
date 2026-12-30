@@ -18,8 +18,8 @@ export default async function handler(req, res) {
       await ensureSecret();
       const claims = checkUploadToken(url.searchParams.get('token'));
       if (!claims) return json(res, 403, { error: 'Upload link expired or invalid' });
-      const type = String(req.headers['content-type'] || '').toLowerCase();
-      if (claims.t && !claims.t.split(',').includes(type)) return json(res, 400, { error: 'File type not allowed' });
+      const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase().replace(/^image\/jpg$/, 'image/jpeg');
+      if (claims.t && !claims.t.split(',').includes(type)) return json(res, 400, { error: 'File type not allowed (' + (type || 'none') + ')' });
       // never touch req.body here: on Vercel that would parse the picture as text
       const body = req.rawBody || await readRaw(req);
       if (claims.s && body.length > claims.s) return json(res, 413, { error: 'File too large' });

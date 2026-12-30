@@ -1058,7 +1058,7 @@ export default async function handler(req, res) {
           };
           const lim = LIMITS[body.kind] || fail('Unknown upload');
           if ((body.kind === 'logo' || body.kind === 'portfolio') && !isAdmin(user)) fail('Only an admin can upload this file.', 403);
-          const type = String(body.contentType || '').toLowerCase();
+          const type = String(body.contentType || '').split(';')[0].trim().toLowerCase().replace(/^image\/jpg$/, 'image/jpeg');
           if (!lim[1].test(type)) fail(body.kind === 'portfolio' ? 'Choose a JPG, PNG, WebP, GIF, WebM, or MP4 file.' : 'Choose a JPG, PNG or WebP image.');
           if (num(body.size) > lim[0] * 1024 * 1024) fail('That file is larger than ' + lim[0] + ' MB.');
           const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'video/webm': 'webm', 'video/mp4': 'mp4' }[type] || 'bin';

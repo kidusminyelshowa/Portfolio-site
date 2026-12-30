@@ -1,6 +1,6 @@
 /* Visual portfolio project manager for /admin (admin only).
    Stores projects in suite_files (portfolio/projects.json) and uploads media via /api/media. */
-import { el, card, field, input, textarea, empty, toast, modal, closeModal, api, isAdmin } from '/admin/ui.js';
+import { el, card, field, input, textarea, empty, toast, modal, closeModal, api, isAdmin, resizeImage } from '/admin/ui.js';
 import { icon } from '/admin/icons.js';
 
 const P = { loaded: false, loading: false, initialized: false, projects: [], seedCount: 0, error: '' };
@@ -35,27 +35,50 @@ async function loadPortfolio(force) {
   }
 }
 
+function normalizeMime(file) {
+  const raw = String(file?.type || '').split(';')[0].trim().toLowerCase();
+  if (raw === 'image/jpg') return 'image/jpeg';
+  if (raw) return raw;
+  const ext = String(file?.name || '').split('.').pop().toLowerCase();
+  return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', webm: 'video/webm', mp4: 'video/mp4' }[ext] || '';
+}
+
+async function prepareUpload(file, onStatus) {
+  const type = normalizeMime(file);
+  if (/^image\/(jpeg|png|webp)$/.test(type) && file.size > 1.5 * 1024 * 1024) {
+    if (onStatus) onStatus(`Optimizing ${file.name}…`);
+    const blob = await resizeImage(file, 1800, 0.85, false);
+    return { blob, type: blob.type || 'image/jpeg', name: file.name };
+  }
+  return { blob: file, type, name: file.name };
+}
+
 async function uploadMedia(file, onStatus) {
   if (!file) return null;
-  if (file.size > 4 * 1024 * 1024) {
-    throw new Error(`"${file.name}" is over 4 MB. Resize/compress it first (or paste a hosted URL).`);
+  const { blob, type, name } = await prepareUpload(file, onStatus);
+  if (!type) {
+    throw new Error(`Could not detect file type for "${name}". Use JPG, PNG, WebP, GIF, WebM, or MP4.`);
   }
-  const type = file.type || (isVideo(file.name) ? 'video/webm' : 'image/webp');
-  if (onStatus) onStatus(`Uploading ${file.name}…`);
+  if (blob.size > 4 * 1024 * 1024) {
+    throw new Error(`"${name}" is over 4 MB (${(blob.size / 1024 / 1024).toFixed(1)} MB). Compress it first or paste a URL.`);
+  }
+  if (onStatus) onStatus(`Uploading ${name}…`);
   const { uploadUrl } = await api({
     action: 'uploadUrl',
     kind: 'portfolio',
     contentType: type,
-    size: file.size,
+    size: blob.size,
   });
   const res = await fetch(uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': type },
-    body: file,
+    body: blob,
   });
-  const data = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
   if (!res.ok || !data.url) {
-    throw new Error(data.error || `Upload failed (${res.status})`);
+    throw new Error(data.error || `Upload failed (HTTP ${res.status})`);
   }
   return data.url;
 }
@@ -128,14 +151,17 @@ export function portfolioModal(existing) {
     if (!file) return;
     err.textContent = '';
     try {
+      toast(`Uploading ${file.name}…`);
       const url = await uploadMedia(file, (m) => { status.textContent = m; });
       cover = url;
       f.coverUrl.value = url;
       drawCover();
       status.textContent = 'Cover uploaded.';
+      toast('Cover uploaded');
     } catch (e) {
       err.textContent = e.message;
       status.textContent = '';
+      toast(e.message, true);
     } finally {
       coverFile.value = '';
     }
@@ -188,6 +214,7 @@ export function portfolioModal(existing) {
     err.textContent = '';
     try {
       for (const file of files) {
+        toast(`Uploading ${file.name}…`);
         const url = await uploadMedia(file, (m) => { status.textContent = m; });
         gallery.push({ src: url, alt: '', background: '' });
         if (!cover) {
@@ -197,10 +224,13 @@ export function portfolioModal(existing) {
         }
         drawGallery();
       }
-      status.textContent = `${files.length} file${files.length > 1 ? 's' : ''} uploaded.`;
+      const msg = `${files.length} file${files.length > 1 ? 's' : ''} uploaded.`;
+      status.textContent = msg;
+      toast(msg);
     } catch (e) {
       err.textContent = e.message;
       status.textContent = '';
+      toast(e.message, true);
     } finally {
       galleryFile.value = '';
     }
