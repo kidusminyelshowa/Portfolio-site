@@ -1,7 +1,7 @@
 /* Team app: works offline for the app itself (not the data), and shows
    push notifications. Pages and scripts are fetched fresh when online and
    fall back to the last copy when offline. The API is never cached. */
-const CACHE = 'team-v10';
+const CACHE = 'team-v11';
 const SHELL = ['/admin', '/admin/ui.js', '/admin/app.js', '/admin/me.js', '/admin/team.js', '/admin/tasks.js', '/admin/projects.js',
   '/admin/portfolio.js', '/admin/sales.js', '/admin/social.js', '/admin/icons.js', '/admin/gantt.js', '/admin/insights.js', '/admin/icons/icon-192.png', '/admin/manifest.webmanifest'];
 
