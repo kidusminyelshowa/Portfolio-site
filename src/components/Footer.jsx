@@ -25,9 +25,16 @@ export default function Footer() {
                     <p className="contact-reply" aria-live="polite">
                         {notNow && site.contactNoReply}
                     </p>
-                    <a className="footer-email" href={`mailto:${site.email}`}>
-                        {site.email}
-                    </a>
+                    <div className="footer-direct">
+                        <a className="footer-email" href={`mailto:${site.email}`}>
+                            {site.email}
+                        </a>
+                        {site.phone && (
+                            <a className="footer-phone" href={`tel:${site.phone.replace(/\s+/g, '')}`}>
+                                {site.phone}
+                            </a>
+                        )}
+                    </div>
                     <div className="footer-socials">
                         {site.socials.map((social) => (
                             <a key={social.url} href={social.url} className="info-link" target="_blank" rel="noopener noreferrer">
